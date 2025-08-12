@@ -1,0 +1,77 @@
+datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
+generator client { provider = "prisma-client-js" }
+
+model Make {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  country   String?
+  founded   Int?
+  models    Model[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Model {
+  id          String       @id @default(cuid())
+  makeId      String
+  name        String
+  slug        String       @unique
+  generations Generation[]
+  media       Media[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  Make        Make         @relation(fields: [makeId], references: [id])
+}
+
+model Generation {
+  id        String   @id @default(cuid())
+  modelId   String
+  name      String
+  years     String?
+  trims     Trim[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  Model     Model    @relation(fields: [modelId], references: [id])
+}
+
+model Trim {
+  id            String   @id @default(cuid())
+  generationId  String
+  name          String
+  yearStart     Int?
+  yearEnd       Int?
+  powertrain    String?
+  drivetrain    String?
+  transmission  String?
+  horsepower    Int?
+  torqueNm      Int?
+  zeroTo100     Float?
+  efficiency    Float?
+  weightKg      Int?
+  priceMsrpUsd  Int?
+  media         Media[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  Generation    Generation @relation(fields: [generationId], references: [id])
+}
+
+model Media {
+  id           String  @id @default(cuid())
+  modelId      String?
+  trimId       String?
+  type         MediaType
+  url          String
+  thumbnail    String?
+  attributions String?
+  isPrimary    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  Model        Model?   @relation(fields: [modelId], references: [id])
+  Trim         Trim?    @relation(fields: [trimId], references: [id])
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  MODEL_3D
+}
